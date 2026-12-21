@@ -91,7 +91,7 @@ export default class WalletDialog extends Component<Props, StringWallet> {
             />
             <TextField
               label={`Address (for automatic updates${
-                !supportsAutoUpdate(this.state.currency) ? ', currently only BTC and ETH' : ''
+                !supportsAutoUpdate(this.state.currency) ? ', currently only BTC, ETH, XCH and XNO' : ''
               })`}
               id="address"
               value={this.state.address}

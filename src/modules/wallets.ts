@@ -76,8 +76,20 @@ export function fetchAllWalletBalances(): ThunkAction {
   };
 }
 
+const NANO_DECIMALS = 30;
+const env = (globalThis as any).process?.env;
+export const NANO_NODE_URL = (env && env.VITE_NANO_NODE_URL) || 'https://rpc.nano.to';
+
 export function supportsAutoUpdate(currency: string) {
-  return ['BTC', 'ETH', 'XCH'].includes(currency);
+  return ['BTC', 'ETH', 'XCH', 'XNO'].includes(currency);
+}
+
+export function rawToNano(raw: string): number {
+  const base = BigInt(10) ** BigInt(NANO_DECIMALS);
+  const value = BigInt(raw);
+  const whole = value / base;
+  const fraction = value % base;
+  return Number(`${whole}.${fraction.toString().padStart(NANO_DECIMALS, '0')}`);
 }
 
 export function fetchBalanceForWallet(wallet: Wallet): ThunkAction {
@@ -118,6 +130,25 @@ export function fetchBalanceForWallet(wallet: Wallet): ThunkAction {
           dispatch(failedRequest(wallet.id, resultJson.error));
         } else {
           const balance = resultJson.data.balance;
+          dispatch({
+            type: 'EDIT_WALLET',
+            id: wallet.id,
+            updatedWallet: { ...wallet, quantity: balance },
+          });
+        }
+      } else if (wallet.currency === 'XNO') {
+        const result = await fetch(NANO_NODE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'account_balance', account: wallet.address }),
+        });
+        const resultJson = await result.json();
+        if (!result.ok || resultJson.error) {
+          dispatch(
+            failedRequest(wallet.id, resultJson.error || `Request failed with status ${result.status}`)
+          );
+        } else {
+          const balance = rawToNano(resultJson.balance);
           dispatch({
             type: 'EDIT_WALLET',
             id: wallet.id,
