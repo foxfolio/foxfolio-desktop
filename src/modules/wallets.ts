@@ -78,7 +78,7 @@ export function fetchAllWalletBalances(): ThunkAction {
 
 const NANO_DECIMALS = 30;
 const env = (globalThis as any).process?.env;
-export const NANO_NODE_URL = (env && env.VITE_NANO_NODE_URL) || 'https://rpc.nano.to';
+export const NANO_NODE_URL = (env && env.VITE_NANO_NODE_URL) || 'https://node.somenano.com/proxy';
 
 export function supportsAutoUpdate(currency: string) {
   return ['BTC', 'ETH', 'XCH', 'XNO'].includes(currency);

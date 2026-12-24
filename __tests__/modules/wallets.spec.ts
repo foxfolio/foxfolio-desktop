@@ -40,7 +40,7 @@ describe('Nano (XNO) wallet auto update', () => {
     await (fetchBalanceForWallet(wallet()) as any)(dispatch);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('https://rpc.nano.to'),
+      expect.stringContaining('https://node.somenano.com/proxy'),
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ action: 'account_balance', account: address }),
